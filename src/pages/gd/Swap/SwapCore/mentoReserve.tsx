@@ -528,7 +528,10 @@ const MentoSwap = memo(() => {
                 <ReserveLimitModal
                     chainId={limitErrorChainId}
                     otherChainId={verifiedOtherChainId}
-                    onClose={() => setLimitErrorChainId(undefined)}
+                    onClose={() => {
+                        setLimitErrorChainId(undefined)
+                        swap.resetState()
+                    }}
                 />
             )}
             <SwapConfirmModal

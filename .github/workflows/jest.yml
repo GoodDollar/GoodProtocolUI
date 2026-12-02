@@ -26,4 +26,8 @@ jobs:
               run: yarn install --immutable
 
             - name: Run Jest tests
-              run: yarn test --testPathPattern="rpcParsing" --testTimeout=30000
+              run: >-
+                  yarn test --runInBand --testTimeout=30000 --runTestsByPath
+                  src/functions/rpcParsing.test.ts src/functions/rpcProviders.test.ts
+                  src/hooks/useWeb3.test.ts src/pages/gd/Swap/reserveLimitQa.test.ts
+                  src/pages/gd/Swap/useReserveAlternative.test.ts

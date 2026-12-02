@@ -13,6 +13,7 @@ export const useReserveAlternative = (
     useEffect(() => {
         let cancelled = false
         let timer: ReturnType<typeof setTimeout> | undefined
+        let expiryTimer: ReturnType<typeof setTimeout> | undefined
         setVerified(undefined)
         if (!enabled || !check || (sourceChainId !== 42220 && sourceChainId !== 50)) return
         const otherChainId = sourceChainId === 42220 ? 50 : 42220
@@ -24,6 +25,7 @@ export const useReserveAlternative = (
                 const age = result ? Date.now() - result.checkedAt : Infinity
                 if (!cancelled && result?.chainId === otherChainId && age >= 0 && age < refreshInterval) {
                     setVerified({ ...result, sourceChainId })
+                    expiryTimer = setTimeout(() => setVerified(undefined), refreshInterval - age)
                 }
             } catch {
                 // An unreachable or unchecked Reserve must not show an alternative-chain suggestion.
@@ -35,6 +37,7 @@ export const useReserveAlternative = (
         return () => {
             cancelled = true
             if (timer) clearTimeout(timer)
+            if (expiryTimer) clearTimeout(expiryTimer)
         }
     }, [sourceChainId, enabled, check])
 

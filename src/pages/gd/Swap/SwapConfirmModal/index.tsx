@@ -302,9 +302,7 @@ const SwapConfirmModal = memo(
                 content = (
                     <>
                         <Title className="mt-6 mb-6 text-center">
-                            {qaSimulation
-                                ? i18n._(t`Running QA simulation`)
-                                : i18n._(t`Waiting for Confirmation`)}
+                            {qaSimulation ? i18n._(t`Running QA simulation`) : i18n._(t`Waiting for Confirmation`)}
                         </Title>
                         <div className="text-center">
                             {qaSimulation ? (
