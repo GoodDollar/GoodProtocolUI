@@ -12,15 +12,22 @@ jobs:
 
         steps:
             - name: Check out Git repository
-              uses: actions/checkout@v3
+              uses: actions/checkout@v6
 
             - name: Set up Node
-              uses: actions/setup-node@v3
+              uses: actions/setup-node@v6
               with:
-                  node-version: 20
+                  node-version: 24
+
+            - name: Enable Yarn
+              run: corepack enable
 
             - name: Install dependencies
               run: yarn install --immutable
 
             - name: Run Jest tests
-              run: yarn test --testPathPattern="rpcParsing" --testTimeout=30000
+              run: >-
+                  yarn test --runInBand --testTimeout=30000 --runTestsByPath
+                  src/functions/rpcParsing.test.ts src/functions/rpcProviders.test.ts
+                  src/hooks/useWeb3.test.ts src/pages/gd/Swap/reserveLimitQa.test.ts
+                  src/pages/gd/Swap/useReserveAlternative.test.ts
