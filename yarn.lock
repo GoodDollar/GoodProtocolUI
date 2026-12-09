@@ -6101,7 +6101,7 @@ __metadata:
     "@fullhuman/postcss-purgecss": ^4.0.3
     "@gooddollar/good-design": 0.4.54
     "@gooddollar/goodprotocol": 2.2.1
-    "@gooddollar/web3sdk": 0.1.59
+    "@gooddollar/web3sdk": 0.1.60
     "@gooddollar/web3sdk-v2": 0.4.49
     "@goodsdks/savings-widget": ^1.0.0
     "@headlessui/react": 1.5.0
@@ -6344,9 +6344,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@gooddollar/web3sdk@npm:0.1.59":
-  version: 0.1.59
-  resolution: "@gooddollar/web3sdk@npm:0.1.59"
+"@gooddollar/web3sdk@npm:0.1.60":
+  version: 0.1.60
+  resolution: "@gooddollar/web3sdk@npm:0.1.60"
   dependencies:
     "@apollo/client": ^3.2.0
     "@gooddollar/goodprotocol": ^2.2.1
@@ -6369,7 +6369,7 @@ __metadata:
     web3-utils: 1.8.2
   peerDependencies:
     react: ">=17"
-  checksum: 49c0e56442107ee9cee1c103e6b50f6f674d07f437b8ef5a528c082577f67214568e9bf38d80aac0839aa152e7dc33a4831a6671a84a71ac567a2ace09e85ecb
+  checksum: 7a0b12880d10f586603d951b66853181b2c64e51660500e81bf22fb115421d3d4ed01977d38ec3e548c7fb9f280b2a0d16f33daaaf105b8a0b6d598e810f0a33
   languageName: node
   linkType: hard
 

@@ -40,6 +40,17 @@ function normalizeRpcUrls(rpcs: ChainlistRpc[] = []): string[] {
         .filter((url): url is string => !!url && (url.startsWith('http://') || url.startsWith('https://')))
 }
 
+/** Resolve only the SDK v1 Ethereum and Fuse read URLs. Other consumers keep shared discovery. */
+export function getSdkV1Rpcs(sharedRpcs: { 1: string; 122: string }, env: Env = process.env) {
+    const firstAllowed = (value: string | undefined) =>
+        filterExcludedRpcs(normalizeRpcUrls((value ?? '').split(',').map((url) => ({ url }))), env)[0]
+
+    return {
+        MAINNET_RPC: firstAllowed(env.REACT_APP_SDK_V1_MAINNET_RPCS) || sharedRpcs[1],
+        FUSE_RPC: firstAllowed(env.REACT_APP_SDK_V1_FUSE_RPCS) || sharedRpcs[122],
+    }
+}
+
 export function getFallbackRpcsByChain(env: Env = process.env): Record<SupportedChainId, string[]> {
     const enabledFallbackChains = new Set(
         (env[FALLBACK_CHAIN_IDS_ENV] ?? SUPPORTED_CHAIN_IDS.join(','))

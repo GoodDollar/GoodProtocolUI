@@ -15,6 +15,7 @@ import {
     fetchRpcsFromChainlist,
     filterExcludedRpcs,
     getFallbackRpcsByChain,
+    getSdkV1Rpcs,
 } from 'functions/rpcParsing'
 import { createSdkReadOnlyUrls } from 'functions/rpcProviders'
 import { getEnv } from 'utils/env'
@@ -192,6 +193,7 @@ export function useNetwork(): NetworkSettings {
 
 export function Web3ContextProvider({ children }: { children: ReactNode | ReactNodeArray }): JSX.Element {
     const { rpcs, testedRpcs } = useNetwork()
+    const v1Rpcs = useMemo(() => getSdkV1Rpcs(rpcs), [rpcs])
     const readOnlyUrls = useMemo(
         () => createSdkReadOnlyUrls(rpcs, testedRpcs || getFallbackRpcsByChain()),
         [rpcs, testedRpcs]
@@ -251,10 +253,7 @@ export function Web3ContextProvider({ children }: { children: ReactNode | ReactN
             value={{
                 web3: web3,
                 contractsEnv,
-                rpcs: {
-                    MAINNET_RPC: rpcs['1'],
-                    FUSE_RPC: rpcs['122'],
-                },
+                rpcs: v1Rpcs,
             }}
         >
             <Web3Provider
