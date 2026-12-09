@@ -55,6 +55,18 @@ describe('rpcParsing', () => {
         })
     })
 
+    it('preserves configured preference order and drops excluded or duplicate URLs', async () => {
+        const { getConfiguredRpcsByChain } = await import('./rpcParsing')
+        const configured = getConfiguredRpcsByChain({
+            REACT_APP_MAINNET_RPC:
+                'https://blocked.example, https://first.example,https://second.example,https://first.example',
+            REACT_APP_EXCLUDED_RPCS: 'blocked.example',
+        })
+
+        expect(configured['1']).toEqual(['https://first.example', 'https://second.example'])
+        expect(configured['122']).toEqual([])
+    })
+
     it('returns only configured fallback chains', async () => {
         process.env.REACT_APP_RPC_FALLBACK_CHAIN_IDS = '122,50'
         process.env.REACT_APP_FUSE_RPC = 'https://fuse.example'

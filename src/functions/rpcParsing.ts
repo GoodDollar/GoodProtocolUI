@@ -40,6 +40,22 @@ function normalizeRpcUrls(rpcs: ChainlistRpc[] = []): string[] {
         .filter((url): url is string => !!url && (url.startsWith('http://') || url.startsWith('https://')))
 }
 
+// SDK v1 uses the first valid configured URL before falling back to discovered RPCs.
+export function getConfiguredRpcsByChain(env: Env = process.env): Record<SupportedChainId, string[]> {
+    return Object.fromEntries(
+        SUPPORTED_CHAIN_IDS.map((chainId) => [
+            chainId,
+            filterExcludedRpcs(
+                (env[ENV_RPC_KEYS_BY_CHAIN[chainId]] ?? '')
+                    .split(',')
+                    .map((rpc) => rpc.trim())
+                    .filter((rpc) => rpc.startsWith('http://') || rpc.startsWith('https://')),
+                env
+            ),
+        ])
+    ) as Record<SupportedChainId, string[]>
+}
+
 export function getFallbackRpcsByChain(env: Env = process.env): Record<SupportedChainId, string[]> {
     const enabledFallbackChains = new Set(
         (env[FALLBACK_CHAIN_IDS_ENV] ?? SUPPORTED_CHAIN_IDS.join(','))

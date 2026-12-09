@@ -3,7 +3,7 @@ import { BigNumber, ethers } from 'ethers'
 import Web3 from 'web3'
 import { ExternalProvider } from '@ethersproject/providers'
 import { Mainnet } from '@usedapp/core'
-import { DAO_NETWORK, GdSdkContext, useEnvWeb3 } from '@gooddollar/web3sdk'
+import { GdSdkContext } from '@gooddollar/web3sdk'
 import { AsyncStorage, Celo, Fuse, Xdc, Web3Provider } from '@gooddollar/web3sdk-v2'
 import { sample } from 'lodash'
 import { useAppKitNetwork, useAppKitProvider } from '@reown/appkit/react'
@@ -15,6 +15,7 @@ import {
     fetchRpcsFromChainlist,
     filterExcludedRpcs,
     getFallbackRpcsByChain,
+    getConfiguredRpcsByChain,
 } from 'functions/rpcParsing'
 import { createSdkReadOnlyUrls } from 'functions/rpcProviders'
 import { getEnv } from 'utils/env'
@@ -29,6 +30,7 @@ type NetworkSettings = {
         42220: string
         50: string
     }
+    v1Rpcs: { MAINNET_RPC: string; FUSE_RPC: string }
     testedRpcs: Record<string, string[]> | null
 }
 
@@ -187,11 +189,17 @@ export function useNetwork(): NetworkSettings {
         AsyncStorage.safeSet('GD_RPCS', rpcs)
     }, [rpcs])
 
-    return { currentNetwork, rpcs, testedRpcs: testifiedRpcs }
+    const configuredV1Rpcs = useMemo(() => getConfiguredRpcsByChain(), [])
+    const v1Rpcs = {
+        MAINNET_RPC: configuredV1Rpcs['1'][0] || rpcs['1'],
+        FUSE_RPC: configuredV1Rpcs['122'][0] || rpcs['122'],
+    }
+
+    return { currentNetwork, rpcs, v1Rpcs, testedRpcs: testifiedRpcs }
 }
 
 export function Web3ContextProvider({ children }: { children: ReactNode | ReactNodeArray }): JSX.Element {
-    const { rpcs, testedRpcs } = useNetwork()
+    const { rpcs, v1Rpcs, testedRpcs } = useNetwork()
     const readOnlyUrls = useMemo(
         () => createSdkReadOnlyUrls(rpcs, testedRpcs || getFallbackRpcsByChain()),
         [rpcs, testedRpcs]
@@ -200,7 +208,6 @@ export function Web3ContextProvider({ children }: { children: ReactNode | ReactN
     const { walletProvider } = useAppKitProvider<Provider>('eip155')
     const { connector, address } = useAccount()
     const isMiniPayWallet = isMiniPay()
-    const [mainnetWeb3] = useEnvWeb3(DAO_NETWORK.MAINNET)
 
     const resolvedProvider = useMemo(() => {
         if (walletProvider) {
@@ -215,10 +222,10 @@ export function Web3ContextProvider({ children }: { children: ReactNode | ReactN
         return undefined
     }, [walletProvider, connector?.id, address])
 
-    const web3 = useMemo(
-        () => (resolvedProvider ? new Web3(resolvedProvider as any) : mainnetWeb3),
-        [resolvedProvider, mainnetWeb3]
-    )
+    const web3 = useMemo(() => {
+        if (resolvedProvider) return new Web3(resolvedProvider as any)
+        return v1Rpcs.MAINNET_RPC ? new Web3(new Web3.providers.HttpProvider(v1Rpcs.MAINNET_RPC)) : null
+    }, [resolvedProvider, v1Rpcs.MAINNET_RPC])
     const webprovider = useMemo(
         () => resolvedProvider && new ethers.providers.Web3Provider(resolvedProvider as ExternalProvider, 'any'),
         [resolvedProvider]
@@ -251,10 +258,7 @@ export function Web3ContextProvider({ children }: { children: ReactNode | ReactN
             value={{
                 web3: web3,
                 contractsEnv,
-                rpcs: {
-                    MAINNET_RPC: rpcs['1'],
-                    FUSE_RPC: rpcs['122'],
-                },
+                rpcs: v1Rpcs,
             }}
         >
             <Web3Provider
