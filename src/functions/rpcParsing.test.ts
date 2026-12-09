@@ -55,16 +55,35 @@ describe('rpcParsing', () => {
         })
     })
 
-    it('preserves configured preference order and drops excluded or duplicate URLs', async () => {
-        const { getConfiguredRpcsByChain } = await import('./rpcParsing')
-        const configured = getConfiguredRpcsByChain({
-            REACT_APP_MAINNET_RPC:
-                'https://blocked.example, https://first.example,https://second.example,https://first.example',
+    it('uses the first valid dedicated SDK v1 RPC per chain without changing shared selection', async () => {
+        const { getFallbackRpcsByChain, getSdkV1Rpcs } = await import('./rpcParsing')
+        const env = {
+            REACT_APP_MAINNET_RPC: 'https://shared-eth.example',
+            REACT_APP_FUSE_RPC: 'https://shared-fuse.example',
+            REACT_APP_SDK_V1_MAINNET_RPCS:
+                'https://blocked.example, wss://bad.example, https://v1-eth.example, https://second.example',
+            REACT_APP_SDK_V1_FUSE_RPCS: 'https://v1-fuse.example',
             REACT_APP_EXCLUDED_RPCS: 'blocked.example',
-        })
+        }
+        const shared = { 1: 'https://discovered-eth.example', 122: 'https://discovered-fuse.example' }
 
-        expect(configured['1']).toEqual(['https://first.example', 'https://second.example'])
-        expect(configured['122']).toEqual([])
+        expect(getSdkV1Rpcs(shared, env)).toEqual({
+            MAINNET_RPC: 'https://v1-eth.example',
+            FUSE_RPC: 'https://v1-fuse.example',
+        })
+        expect(getFallbackRpcsByChain(env)['1']).toEqual(['https://shared-eth.example'])
+        expect(getFallbackRpcsByChain(env)['122']).toEqual(['https://shared-fuse.example'])
+    })
+
+    it('falls back per chain when a dedicated SDK v1 list is unset or excluded', async () => {
+        const { getSdkV1Rpcs } = await import('./rpcParsing')
+        const shared = { 1: 'https://discovered-eth.example', 122: 'https://discovered-fuse.example' }
+        expect(
+            getSdkV1Rpcs(shared, {
+                REACT_APP_SDK_V1_FUSE_RPCS: 'https://blocked.example',
+                REACT_APP_EXCLUDED_RPCS: 'blocked.example',
+            })
+        ).toEqual({ MAINNET_RPC: shared[1], FUSE_RPC: shared[122] })
     })
 
     it('returns only configured fallback chains', async () => {
